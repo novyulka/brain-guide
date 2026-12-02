@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Справочник пациента | Доктор Иван Розанов</title>
+<style>
+  :root {
+    --bg: #f1f6fb;
+    --card: #ffffff;
+    --primary: #1d63b8;
+    --primary-light: #e6f0fc;
+    --teal: #0d9488;
+    --teal-light: #ccfbf1;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #dbe7f4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; padding: 16px 16px 70px; line-height: 1.5; }
+
+  input[type="radio"] { display: none; }
+
+  .hero { background: linear-gradient(135deg, #1d63b8 0%, #14498a 100%); color: #fff; padding: 20px; border-radius: 20px; margin-bottom: 14px; }
+  .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 6px; text-transform: uppercase; }
+  .hero h1 { font-size: 21px; margin-bottom: 4px; }
+  .hero p { font-size: 13px; color: #dbeafe; }
+
+  .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .tile { display: block; background: var(--card); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
+  .tile-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tile-icon { font-size: 22px; background: var(--primary-light); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 11px; }
+  .tile-count { font-size: 11px; font-weight: 700; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 10px; }
+  .tile-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .tile-sub { font-size: 11.5px; color: var(--muted); }
+
+  #t1:checked ~ .menu-grid label[for="t1"],
+  #t2:checked ~ .menu-grid label[for="t2"],
+  #t3:checked ~ .menu-grid label[for="t3"],
+  #t4:checked ~ .menu-grid label[for="t4"] { background: var(--primary); border-color: var(--primary); }
+
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-title,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-title,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-title,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-title,
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-count,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-count,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-count,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-sub,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-sub,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-sub,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-sub { color: #dbeafe; }
+
+  .panel { display: none; }
+  #t1:checked ~ #p1 { display: block; }
+  #t2:checked ~ #p2 { display: block; }
+  #t3:checked ~ #p3 { display: block; }
+  #t4:checked ~ #p4 { display: block; }
+
+  .alpha-bar { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+  .alpha-btn { background: var(--card); border: 1px solid var(--border); color: var(--primary); font-weight: 700; font-size: 12.5px; min-width: 32px; height: 32px; padding: 0 7px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+
+  #l-all:checked ~ .alpha-bar label[for="l-all"],
+  #l-a:checked ~ .alpha-bar label[for="l-a"],
+  #l-b:checked ~ .alpha-bar label[for="l-b"],
+  #l-v:checked ~ .alpha-bar label[for="l-v"],
+  #l-g:checked ~ .alpha-bar label[for="l-g"],
+  #l-d:checked ~ .alpha-bar label[for="l-d"],
+  #l-i:checked ~ .alpha-bar label[for="l-i"],
+  #l-k:checked ~ .alpha-bar label[for="l-k"],
+  #l-l:checked ~ .alpha-bar label[for="l-l"],
+  #l-m:checked ~ .alpha-bar label[for="l-m"],
+  #l-n:checked ~ .alpha-bar label[for="l-n"],
+  #l-o:checked ~ .alpha-bar label[for="l-o"],
+  #l-p:checked ~ .alpha-bar label[for="l-p"],
+  #l-r:checked ~ .alpha-bar label[for="l-r"],
+  #l-s:checked ~ .alpha-bar label[for="l-s"],
+  #l-t:checked ~ .alpha-bar label[for="l-t"],
+  #l-f:checked ~ .alpha-bar label[for="l-f"],
+  #l-e:checked ~ .alpha-bar label[for="l-e"],
+  #l-en:checked ~ .alpha-bar label[for="l-en"] { background: var(--primary); color: #fff; }
+
+  #l-a:checked ~ .g-item:not(.la),
+  #l-b:checked ~ .g-item:not(.lb),
+  #l-v:checked ~ .g-item:not(.lv),
+  #l-g:checked ~ .g-item:not(.lg),
+  #l-d:checked ~ .g-item:not(.ld),
+  #l-i:checked ~ .g-item:not(.li),
+  #l-k:checked ~ .g-item:not(.lk),
+  #l-l:checked ~ .g-item:not(.ll),
+  #l-m:checked ~ .g-item:not(.lm),
+  #l-n:checked ~ .g-item:not(.ln),
+  #l-o:checked ~ .g-item:not(.lo),
+  #l-p:checked ~ .g-item:not(.lp),
+  #l-r:checked ~ .g-item:not(.lr),
+  #l-s:checked ~ .g-item:not(.ls),
+  #l-t:checked ~ .g-item:not(.lt),
+  #l-f:checked ~ .g-item:not(.lf),
+  #l-e:checked ~ .g-item:not(.le),
+  #l-en:checked ~ .g-item:not(.len) { display: none; }
+
+  .card { background: var(--card); padding: 16px; border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--border); }
+  details.card summary { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  details.card summary::after { content: "▼"; font-size: 11px; color: var(--primary); }
+  details.card[open] summary::after { content: "▲"; }
+  details.card p { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted); }
+
+  .tag { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .tag.teal { background: var(--teal-light); color: var(--teal); }
+  .tag.amber { background: var(--amber-light); color: var(--amber); }
+  .card h2 { font-size: 16px; margin-bottom: 6px; }
+  .card p { font-size: 14px; color: var(--muted); }
+    .disclaimer { margin-top: 20px; font-size: 11px; color: var(--muted); text-align: center; background: #e2e8f0; padding: 12px; border-radius: 12px; }
+  #p3 .g-item { border-radius: 0; margin-bottom: 0; border-bottom: none; padding: 13px 16px; }
+  #p3 .g-item:first-of-type { border-radius: 16px 16px 0 0; }
+  #p3 .g-item:last-of-type { border-radius: 0 0 16px 16px; border-bottom: 1px solid var(--border); }
+  #p3 .g-item summary { font-size: 14.5px; font-weight: 600; }
+  #l-none:checked ~ .g-item { display: none; }
+  .tg-btn { display: inline-block; margin-top: 10px; background: #24A1DE; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 15px; border-radius: 10px; }
+  .tile-count { display: none; }
+ body {
+    background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 50%, #f1f5f9 100%);
+    color: #0f172a;
+    padding: 16px 16px 85px;
+  }
+
+  /* Контрастная Dark-Hero шапка с бирюзовым свечением */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 90% 10%, rgba(20, 184, 166, 0.35) 0%, transparent 50%),
+                linear-gradient(135deg, #0b132b 0%, #1c2541 100%);
+    border-radius: 26px;
+    padding: 24px 22px;
+    box-shadow: 0 18px 36px -10px rgba(11, 19, 43, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 16px;
+  }
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 92% 12%, rgba(20, 184, 166, 0.16) 0%, transparent 55%),
+                linear-gradient(135deg, #ffffff 0%, #e0f2fe 55%, #ccfbf1 100%);
+    border-radius: 26px;
+    padding: 24px 22px;
+    box-shadow: 0 12px 30px -8px rgba(14, 116, 144, 0.14);
+    border: 1px solid #bae6fd;
+    margin-bottom: 16px;
+  }
+  .hero-badge {
+    background: rgba(13, 148, 136, 0.12);
+    color: #0f766e;
+    border: 1px solid rgba(13, 148, 136, 0.25);
+    font-size: 10.5px;
+    letter-spacing: 0.8px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #0f172a;
+    margin-bottom: 5px;
+  }
+  .hero p {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* Поисковая капсула */
+  #smartSearch {
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    padding: 14px 18px !important;
+    font-size: 14px !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+  }
+  #smartSearch:focus {
+    border-color: #0d9488 !important;
+    box-shadow: 0 8px 24px rgba(13, 148, 136, 0.14) !important;
+  }
+  .menu-grid { gap: 11px; margin-bottom: 20px; }
+  .tile {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 16px 15px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tile:active { transform: scale(0.96); }
+  .tile-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 22px;
+    background: #f0fdfa;
+  }
+  .tile-title { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; color: #0f172a; }
+  .tile-sub { font-size: 11.5px; color: #64748b; }
+
+  /* Активная Bento-плитка: яркий бирюзово-лазурный градиент вместо тёмного графита */
+  #t1:checked ~ .menu-grid label[for="t1"],
+  #t2:checked ~ .menu-grid label[for="t2"],
+  #t3:checked ~ .menu-grid label[for="t3"],
+  #t4:checked ~ .menu-grid label[for="t4"] {
+    background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    border-color: transparent;
+    box-shadow: 0 10px 22px -6px rgba(13, 148, 136, 0.35);
+    transform: translateY(-2px);
+  }
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-icon,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-icon,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-icon,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-icon {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-title,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-title,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-title,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-title {
+    color: #ffffff;
+  }
+  #t1:checked ~ .menu-grid label[for="t1"] .tile-sub,
+  #t2:checked ~ .menu-grid label[for="t2"] .tile-sub,
+  #t3:checked ~ .menu-grid label[for="t3"] .tile-sub,
+  #t4:checked ~ .menu-grid label[for="t4"] .tile-sub {
+    color: #e0f2fe;
+  }
+
+.card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin-bottom: 11px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.025);
+  }
+  details.card[open] {
+    border-color: #99f6e4;
+    border-left: 4px solid #0d9488;
+    box-shadow: 0 10px 25px rgba(13, 148, 136, 0.08);
+  }
+  details.card summary {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  details.card summary::after {
+    background: #f0fdfa;
+    color: #0d9488;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  details.card[open] summary::after {
+    background: #0d9488;
+    color: #ffffff;
+  }
+
+  .alpha-btn {
+    border-radius: 11px;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  #l-all:checked ~ .alpha-bar label[for="l-all"],
+  #l-a:checked ~ .alpha-bar label[for="l-a"],
+  #l-b:checked ~ .alpha-bar label[for="l-b"],
+  #l-v:checked ~ .alpha-bar label[for="l-v"],
+  #l-g:checked ~ .alpha-bar label[for="l-g"],
+  #l-d:checked ~ .alpha-bar label[for="l-d"],
+  #l-i:checked ~ .alpha-bar label[for="l-i"],
+  #l-k:checked ~ .alpha-bar label[for="l-k"],
+  #l-l:checked ~ .alpha-bar label[for="l-l"],
+  #l-m:checked ~ .alpha-bar label[for="l-m"],
+  #l-n:checked ~ .alpha-bar label[for="l-n"],
+  #l-o:checked ~ .alpha-bar label[for="l-o"],
+  #l-p:checked ~ .alpha-bar label[for="l-p"],
+  #l-r:checked ~ .alpha-bar label[for="l-r"],
+  #l-s:checked ~ .alpha-bar label[for="l-s"],
+  #l-t:checked ~ .alpha-bar label[for="l-t"],
+  #l-f:checked ~ .alpha-bar label[for="l-f"],
+  #l-e:checked ~ .alpha-bar label[for="l-e"],
+  #l-en:checked ~ .alpha-bar label[for="l-en"] {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+  }
+</style>
+<script src="https://telegram.org"></script>
+
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Справочник пациента</div>
+  <h1>Доктор Иван Розанов</h1>
+  <p>Врач-нейроонколог · Доказательная медицина и поддержка</p>
+</div>
+
+<div style="position:relative;margin-bottom:14px;z-index:50;">
+  <input type="text" id="smartSearch" placeholder="🔍 Поиск по справочнику: МРТ, дексаметазон, MGMT..." style="width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid #dbe7f4;background:#fff;font-size:14px;outline:none;" oninput="runSmartSearch(this.value)">
+  <div id="searchDrop" style="display:none;position:absolute;left:0;right:0;top:48px;background:#fff;border:1.5px solid #dbe7f4;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,0.14);max-height:280px;overflow-y:auto;"></div>
+</div>
+
+
+
+<input type="radio" name="tabs" id="t1" checked>
+<input type="radio" name="tabs" id="t2">
+<input type="radio" name="tabs" id="t3">
+<input type="radio" name="tabs" id="t4">
+
+<div class="menu-grid">
+  <label for="t1" class="tile">
+    <div class="tile-top"><span class="tile-icon">❓</span><span class="tile-count">11 ответов</span></div>
+    <div class="tile-title">Частые вопросы</div>
+    <div class="tile-sub">МРТ, дексаметазон, тромбозы, ОМС</div>
+  </label>
+
+  <label for="t2" class="tile">
+    <div class="tile-top"><span class="tile-icon">📋</span><span class="tile-count">5 памяток</span></div>
+    <div class="tile-title">Чек-листы</div>
+    <div class="tile-sub">Питание, приём, лучевая терапия</div>
+  </label>
+
+  <label for="t3" class="tile">
+    <div class="tile-top"><span class="tile-icon">📖</span><span class="tile-count">34 термина</span></div>
+    <div class="tile-title">Словарь</div>
+    <div class="tile-sub">Термины, препараты и маркеры</div>
+  </label>
+
+    <label for="t4" class="tile">
+    <div class="tile-top"><span class="tile-icon">▶️</span><span class="tile-count">5 выпусков</span></div>
+    <div class="tile-title">Видеоразборы</div>
+    <div class="tile-sub">Выпуски врача по темам лечения</div>
+  </label>
+</div>
+
+<div id="p1" class="panel">
+  <details class="card" open><summary>Когда делать первое МРТ после лучевой терапии?</summary><p>Не ранее чем через 1,5–2 месяца после окончания курса. На более раннем снимке часто виден постлучевой отёк (псевдопрогрессия), который легко ошибочно принять за рост опухоли. ПЭТ-КТ с аминокислотами делают не раньше чем через 10 недель.</p></details>
+  <details class="card"><summary>Как правильно снижать и отменять дексаметазон?</summary><p>Никогда не отменяйте гормон резко: это вызывает синдром отмены и нарастание отёка мозга. После операции рекомендуется сохранять минимальную дозу до контрольного МРТ. После лучевой терапии снижение дозы должно быть плавным — минимум в течение 1 месяца. На фоне химиотерапии приём обычно сохраняют в дни приёма препарата, а затем отменяют ступенчато (через день → через 2 дня → через 3 дня → 1 раз в неделю).</p></details>
+  <details class="card"><summary>Почему после операции высок риск тромбоза и как его выявить?</summary><p>В первый месяц после удаления опухоли мозга возникает повышенная свёртываемость крови (гиперкоагуляция), у 10–20% пациентов развивается тромбоз вен ног, опасный тромбоэмболией лёгочной артерии (ТЭЛА). Простой и точный метод проверки — УЗИ вен нижних конечностей. Для лечения применяют низкомолекулярные гепарины (Клексан, Фрагмин) или таблетки (Ксарелто, Прадакса) по назначению врача.</p></details>
+  <details class="card"><summary>Можно ли принимать витамины во время лечения опухоли мозга?</summary><p>Да. Многочисленные исследования доказали, что приём витаминов (группы A, C, E, B) и минералов (цинк, селен, магний) не ускоряет рост опухолей ЦНС, а наоборот помогает поддерживать иммунитет и общее состояние пациента во время терапии.</p></details>
+  <details class="card"><summary>Когда лучше начинать химиотерапию после окончания лучевой терапии?</summary><p>После завершения курса химиолучевой терапии (с одновременным приёмом темозоломида) обычно делают перерыв около 4 недель для восстановления показателей крови и снижения лучевой реакции, после чего переходят к поддерживающим циклам химиотерапии по назначению нейроонколога.</p></details>
+  <details class="card"><summary>Протонная терапия всегда лучше обычного ускорителя?</summary><p>Не всегда. Протонная терапия имеет доказанное преимущество в педиатрии (у детей) и при расположении опухоли вплотную к критическим структурам (ствол мозга, зрительные нервы, гипофиз). При стандартных локализациях современные фотонные ускорители не уступают по точности и безопасности.</p></details>
+  <details class="card"><summary>Возможно ли повторное облучение при рецидиве опухоли мозга?</summary><p>Да, в ряде случаев повторная лучевая терапия или радиохирургия возможна. Решение принимается индивидуально консилиумом радиотерапевтов и нейроонкологов с учётом времени, прошедшего после первого курса (обычно не менее 6–12 месяцев), предыдущей дозы и объёма очага.</p></details>
+  <details class="card"><summary>Как защищают память и кожу во время лучевой терапии?</summary><p>Для защиты памяти при облучении всего головного мозга применяют методику обхода гиппокампа (hippocampal-sparing) и препарат мемантин по назначению врача. Для профилактики лучевого дерматита увлажняющий крем наносят строго ПОСЛЕ сеанса облучения, избегают перегрева и травмирования кожи головы.</p></details>
+  <details class="card"><summary>Даёт ли злокачественная опухоль мозга метастазы в другие органы?</summary><p>Крайне редко (около 0,2% случаев для глиобластомы). Опухоли ЦНС могут давать отсевы по ликворным путям внутри нервной системы, но почти никогда не поражают внутренние органы.</p></details>
+  <details class="card"><summary>Можно ли пройти лучевую терапию бесплатно по ОМС?</summary><p>Да. Граждане РФ из Москвы и регионов могут получить современную лучевую терапию в федеральных центрах (в том числе в НМИЦ им. Н. Н. Блохина) бесплатно по полису ОМС при наличии направления формы 057/у.</p></details>
+  <details class="card"><summary>Помогают ли народные средства (сода, чага, керосин, весёлка)?</summary><p>Нет. Ни одно из этих средств не имеет доказанного цитостатического действия у человека, а керосин, свинец и ртуть вызывают смертельное отравление и мешают основному лечению.</p></details>
+</div>
+
+<div id="p2" class="panel">
+      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scroll-snap-type:x mandatory;">
+    <img src="pamyatka/memo1.jpg" onclick="openZoom(this.src)" style="width:78%;flex-shrink:0;border-radius:14px;border:1px solid #dbe7f4;scroll-snap-align:start;cursor:zoom-in;" alt="Памятка">
+    <img src="pamyatka/memo2.jpg" onclick="openZoom(this.src)" style="width:78%;flex-shrink:0;border-radius:14px;border:1px solid #dbe7f4;scroll-snap-align:start;cursor:zoom-in;" alt="Памятка">
+    <img src="pamyatka/memo3.jpg" onclick="openZoom(this.src)" style="width:78%;flex-shrink:0;border-radius:14px;border:1px solid #dbe7f4;scroll-snap-align:start;cursor:zoom-in;" alt="Памятка">
+  </div>
+
+
+</div>
+<div id="p3" class="panel">
+  <input type="radio" name="abc" id="l-none" checked>
+  <input type="radio" name="abc" id="l-all">
+  <input type="radio" name="abc" id="l-a">
+  <input type="radio" name="abc" id="l-b">
+  <input type="radio" name="abc" id="l-v">
+  <input type="radio" name="abc" id="l-g">
+  <input type="radio" name="abc" id="l-d">
+  <input type="radio" name="abc" id="l-i">
+  <input type="radio" name="abc" id="l-k">
+  <input type="radio" name="abc" id="l-l">
+  <input type="radio" name="abc" id="l-m">
+  <input type="radio" name="abc" id="l-n">
+  <input type="radio" name="abc" id="l-o">
+  <input type="radio" name="abc" id="l-p">
+  <input type="radio" name="abc" id="l-r">
+  <input type="radio" name="abc" id="l-s">
+  <input type="radio" name="abc" id="l-t">
+  <input type="radio" name="abc" id="l-f">
+  <input type="radio" name="abc" id="l-e">
+  <input type="radio" name="abc" id="l-en">
+
+  <div style="position:relative;margin-bottom:12px;z-index:40;">
+    <input type="text" id="dictSearch" placeholder="🔎 Найти термин: дексаметазон, перфузия, MGMT..." style="width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;font-size:14px;outline:none;" oninput="runDictSearch(this.value)">
+    <div id="dictDrop" style="display:none;position:absolute;left:0;right:0;top:48px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 28px rgba(15,23,42,0.14);max-height:240px;overflow-y:auto;"></div>
+  </div>
+
+
+
+  <div class="alpha-bar">
+    <label for="l-all" class="alpha-btn">Все</label>
+    <label for="l-a" class="alpha-btn">А</label>
+    <label for="l-b" class="alpha-btn">Б</label>
+    <label for="l-v" class="alpha-btn">В</label>
+    <label for="l-g" class="alpha-btn">Г</label>
+    <label for="l-d" class="alpha-btn">Д</label>
+    <label for="l-i" class="alpha-btn">И</label>
+    <label for="l-k" class="alpha-btn">К</label>
+    <label for="l-l" class="alpha-btn">Л</label>
+    <label for="l-m" class="alpha-btn">М</label>
+    <label for="l-n" class="alpha-btn">Н</label>
+    <label for="l-o" class="alpha-btn">О</label>
+    <label for="l-p" class="alpha-btn">П</label>
+    <label for="l-r" class="alpha-btn">Р</label>
+    <label for="l-s" class="alpha-btn">С</label>
+    <label for="l-t" class="alpha-btn">Т</label>
+    <label for="l-f" class="alpha-btn">Ф</label>
+    <label for="l-e" class="alpha-btn">Э</label>
+    <label for="l-en" class="alpha-btn">A–Z</label>
+  </div>
+
+  <details class="card g-item la"><summary>Адъювантная терапия</summary><p>Дополнительное лечение (лучевая или химиотерапия) после операции для уничтожения оставшихся микроскопических клеток опухоли.</p></details>
+  <details class="card g-item la"><summary>Анапластическая астроцитома</summary><p>Злокачественная глиома (Grade 3), при которой обязательно проверяют мутацию гена IDH для выбора схемы лечения.</p></details>
+  <details class="card g-item lb"><summary>Бевацизумаб (Авастин)</summary><p>Таргетное антитело против фактора роста сосудов (VEGF), применяемое при рецидивах глиобластомы и тяжёлом лучевом некрозе.</p></details>
+  <details class="card g-item lb"><summary>Биопсия стереотаксическая</summary><p>Малоинвазивный прицельный забор микрофрагмента опухоли для точного гистологического и генетического диагноза.</p></details>
+  <details class="card g-item lv"><summary>Винкристин</summary><p>Цитостатический химиопрепарат растительного происхождения (алкалоид барвинка розового), входящий в комбинированную схему PCV.</p></details>
+  <details class="card g-item lg"><summary>Гематоэнцефалический барьер (ГЭБ)</summary><p>Естественный защитный фильтр между кровеносными сосудами и тканями мозга, препятствующий проникновению токсинов и многих лекарств.</p></details>
+  <details class="card g-item lg"><summary>Гемипарез</summary><p>Мышечная слабость руки и ноги с одной стороны тела, возникающая при поражении двигательных зон противоположного полушария мозга.</p></details>
+  <details class="card g-item lg"><summary>Гиперкоагуляция</summary><p>Повышенная свёртываемость крови, часто возникающая в первый месяц после удаления опухоли мозга и повышающая риск тромбозов.</p></details>
+  <details class="card g-item lg"><summary>Глиобластома</summary><p>Наиболее частая первичная злокачественная опухоль головного мозга (Grade 4), требующая комбинированного лечения (операция + химиолучевая терапия).</p></details>
+  <details class="card g-item lg"><summary>Грей (Гр)</summary><p>Международная единица измерения поглощённой дозы ионизирующего излучения при лучевой терапии.</p></details>
+  <details class="card g-item ld"><summary>Дексаметазон</summary><p>Глюкокортикостероидный гормон для уменьшения перифокального отёка головного мозга. Принимается и плавно отменяется строго по схеме лечащего врача.</p></details>
+  <details class="card g-item li"><summary>Ингибиторы Xa фактора (Ксарелто, Прадакса)</summary><p>Таблетированные антикоагулянты для лечения и профилактики венозных тромбозов под контролем лечащего врача.</p></details>
+  <details class="card g-item li"><summary>Иринотекан</summary><p>Противоопухолевый химиопрепарат второй линии, применяемый при рецидивах злокачественных глиом.</p></details>
+  <details class="card g-item lk"><summary>Карбоплатин</summary><p>Противоопухолевый химиопрепарат платиновой группы, применяемый в схемах лечения различных опухолей ЦНС.</p></details>
+  <details class="card g-item lk"><summary>Кармустин</summary><p>Алкилирующий химиопрепарат из группы нитрозомочевины, способный проникать через гематоэнцефалический барьер.</p></details>
+  <details class="card g-item lk"><summary>Кибер-нож (CyberKnife)</summary><p>Роботизированная система стереотаксической радиохирургии с фиксацией головы мягкой термопластической маской.</p></details>
+  <details class="card g-item lk"><summary>Краниотомия</summary><p>Нейрохирургическая операция вскрытия черепа для безопасного доступа к опухоли и её удаления.</p></details>
+  <details class="card g-item ll"><summary>Ломустин</summary><p>Противоопухолевый химиопрепарат в капсулах, хорошо проникающий через гематоэнцефалический барьер; применяется в схеме PCV и при рецидивах.</p></details>
+  <details class="card g-item ll"><summary>Лучевой некроз</summary><p>Поздняя реакция здоровых тканей и мелких сосудов мозга на облучение; на обычном МРТ похож на рецидив, поэтому уточняется на МРТ-перфузии или ПЭТ-КТ.</p></details>
+  <details class="card g-item lm"><summary>Менингиома</summary><p>Опухоль, растущая из твёрдой мозговой оболочки; в большинстве случаев носит доброкачественный характер.</p></details>
+  <details class="card g-item lm"><summary>МРТ-перфузия</summary><p>Специальный режим МРТ, оценивающий микроциркуляцию и объём кровотока в очаге для отличия истинного рецидива опухоли от лучевого некроза.</p></details>
+  <details class="card g-item ln"><summary>Низкомолекулярные гепарины (Клексан, Фрагмин)</summary><p>Инъекционные антикоагулянты для быстрого и безопасного лечения тромбозов и ТЭЛА под контролем коагулограммы и уровня тромбоцитов.</p></details>
+  <details class="card g-item lo"><summary>Отёк головного мозга (перифокальный)</summary><p>Накопление жидкости в тканях вокруг опухоли или после лучевой терапии; контролируется по МРТ в режимах T2 и T2-FLAIR.</p></details>
+  <details class="card g-item lp"><summary>Прокарбазин</summary><p>Противоопухолевый химиопрепарат, входящий в стандартную комбинированную схему PCV при лечении глиом.</p></details>
+  <details class="card g-item lp"><summary>Псевдопрогрессия</summary><p>Временное увеличение зоны накопления контраста на МРТ в первые 1,5–3 месяца после лучевой терапии, вызванное воспалительной реакцией тканей, а не ростом опухоли.</p></details>
+  <details class="card g-item lp"><summary>ПЭТ-КТ с аминокислотами</summary><p>Позитронно-эмиссионная томография с мечеными аминокислотами (метионином, фторэтилтирозином), помогающая отличить активную опухоль от лучевого некроза.</p></details>
+  <details class="card g-item lr"><summary>Резекция опухоли</summary><p>Нейрохирургическая операция по максимально безопасному удалению ткани опухоли головного мозга.</p></details>
+  <details class="card g-item lr"><summary>Резервуар Оммайя</summary><p>Специальный подкожный порт-катетер, устанавливаемый нейрохирургом для введения препаратов или вакцин напрямую в ликворную систему в обход ГЭБ.</p></details>
+  <details class="card g-item ls"><summary>Стереотаксическая радиохирургия</summary><p>Высокоточное подведение высокой дозы излучения к чётко ограниченному очагу за 1–5 сеансов без повреждения окружающих здоровых тканей.</p></details>
+  <details class="card g-item lt"><summary>Темозоломид</summary><p>Основной противоопухолевый химиопрепарат в таблетках для лечения злокачественных глиом (одновременно с лучевой терапией и в поддерживающих циклах).</p></details>
+  <details class="card g-item lt"><summary>ТЭЛА (тромбоэмболия лёгочной артерии)</summary><p>Опасное осложнение венозного тромбоза, требующее своевременной профилактики и контроля УЗИ вен нижних конечностей после нейрохирургических операций.</p></details>
+  <details class="card g-item lf"><summary>Фотемустин</summary><p>Алкилирующий химиопрепарат с высокой способностью проникать через ГЭБ, применяемый при рецидивах глиом и метастазах меланомы.</p></details>
+  <details class="card g-item le"><summary>Эфлорнитин</summary><p>Ингибитор MYC, проникающий через ГЭБ; в исследовании STELLAR (2025) в комбинации с ломустином показал двукратный рост выживаемости при анапластической астроцитоме с мутацией IDH.</p></details>
+  <details class="card g-item len"><summary>IDH1 / IDH2 (мутация генов)</summary><p>Ключевой молекулярный маркер глиом: наличие мутации IDH связано с более благоприятным прогнозом и определяет выбор схемы лечения.</p></details>
+  <details class="card g-item len"><summary>MGMT (метилирование промотора)</summary><p>Генетический маркер, показывающий высокую чувствительность опухоли к химиотерапии темозоломидом.</p></details>
+  <details class="card g-item len"><summary>H3K27M, TERT, TP53, NG2 и VEGF</summary><p>Молекулярные маркеры: H3K27M характерна для диффузных срединных глиом; TP53 и NG2 связаны с устойчивостью к терапии; фактор VEGF стимулирует рост сосудов в зоне гипоксии опухоли.</p></details>
+  <details class="card g-item ll"><summary>Лучевой некроз</summary><p>Поздняя реакция здоровых тканей и мелких сосудов мозга на облучение; на обычном МРТ похож на рецидив, поэтому уточняется на МРТ-перфузии или ПЭТ-КТ.</p></details>
+  <details class="card g-item lm"><summary>Менингиома</summary><p>Опухоль, растущая из твёрдой мозговой оболочки; в большинстве случаев носит доброкачественный характер.</p></details>
+  <details class="card g-item lm"><summary>МРТ-перфузия</summary><p>Специальный режим МРТ, оценивающий микроциркуляцию и объём кровотока в очаге для отличия истинного рецидива опухоли от лучевого некроза.</p></details>
+  <details class="card g-item ln"><summary>Низкомолекулярные гепарины (Клексан, Фрагмин)</summary><p>Инъекционные антикоагулянты для быстрого и безопасного лечения тромбозов и ТЭЛА под контролем коагулограммы и уровня тромбоцитов.</p></details>
+  <details class="card g-item lo"><summary>Отёк головного мозга (перифокальный)</summary><p>Накопление жидкости в тканях вокруг опухоли или после лучевой терапии; контролируется по МРТ в режимах T2 и T2-FLAIR.</p></details>
+  <details class="card g-item lp"><summary>Прокарбазин</summary><p>Противоопухолевый химиопрепарат, входящий в стандартную комбинированную схему PCV при лечении глиом.</p></details>
+  <details class="card g-item lp"><summary>Псевдопрогрессия</summary><p>Временное увеличение зоны накопления контраста на МРТ в первые 1,5–3 месяца после лучевой терапии, вызванное воспалительной реакцией тканей, а не ростом опухоли.</p></details>
+  <details class="card g-item lp"><summary>ПЭТ-КТ с аминокислотами</summary><p>Позитронно-эмиссионная томография с мечеными аминокислотами (метионином, фторэтилтирозином), помогающая отличить активную опухоль от лучевого некроза.</p></details>
+  <details class="card g-item lr"><summary>Резекция опухоли</summary><p>Нейрохирургическая операция по максимально безопасному удалению ткани опухоли головного мозга.</p></details>
+  <details class="card g-item lr"><summary>Резервуар Оммайя</summary><p>Специальный подкожный порт-катетер, устанавливаемый нейрохирургом для введения препаратов или вакцин напрямую в ликворную систему в обход ГЭБ.</p></details>
+  <details class="card g-item ls"><summary>Стереотаксическая радиохирургия</summary><p>Высокоточное подведение высокой дозы излучения к чётко ограниченному очагу за 1–5 сеансов без повреждения окружающих здоровых тканей.</p></details>
+  <details class="card g-item lt"><summary>Темозоломид</summary><p>Основной противоопухолевый химиопрепарат в таблетках для лечения злокачественных глиом (одновременно с лучевой терапией и в поддерживающих циклах).</p></details>
+  <details class="card g-item lt"><summary>ТЭЛА (тромбоэмболия лёгочной артерии)</summary><p>Опасное осложнение венозного тромбоза, требующее своевременной профилактики и контроля УЗИ вен нижних конечностей после нейрохирургических операций.</p></details>
+  <details class="card g-item lf"><summary>Фотемустин</summary><p>Алкилирующий химиопрепарат с высокой способностью проникать через ГЭБ, применяемый при рецидивах глиом и метастазах меланомы.</p></details>
+  <details class="card g-item le"><summary>Эфлорнитин</summary><p>Ингибитор MYC, проникающий через ГЭБ; в исследовании STELLAR (2025) в комбинации с ломустином показал двукратный рост выживаемости при анапластической астроцитоме с мутацией IDH.</p></details>
+  <details class="card g-item len"><summary>IDH1 / IDH2 (мутация генов)</summary><p>Ключевой молекулярный маркер глиом: наличие мутации IDH связано с более благоприятным прогнозом и определяет выбор схемы лечения.</p></details>
+  <details class="card g-item len"><summary>MGMT (метилирование промотора)</summary><p>Генетический маркер, показывающий высокую чувствительность опухоли к химиотерапии темозоломидом.</p></details>
+  <details class="card g-item len"><summary>H3K27M, TERT, TP53, NG2 и VEGF</summary><p>Молекулярные маркеры: H3K27M характерна для диффузных срединных глиом; TP53 и NG2 связаны с устойчивостью к терапии; фактор VEGF стимулирует рост сосудов в зоне гипоксии опухоли.</p></details>
+</div>
+<div id="p4" class="panel">
+<details class="card" open>
+    <summary>🎬 Облучение во время операции при глиобластоме: итоги исследования INTRAGO-II</summary>
+    <p>В новом 4-минутном выпуске разбираем результаты крупного рандомизированного исследования III фазы INTRAGO-II <br>
+    <a href="https://t.me/brain_tumor_therapy/115?t=0" target="_blank" style="display:inline-block;margin-top:8px;background:#24A1DE;color:#fff;text-decoration:none;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;">▶️ Смотреть выпуск</a></p>
+  </details>
+</div>
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:90;padding:10px 14px 14px;background:linear-gradient(180deg,rgba(248,250,252,0) 0%,rgba(248,250,252,0.96) 30%,#f8fafc 100%);display:flex;justify-content:center;">
+  <div style="width:100%;max-width:448px;display:flex;gap:8px;">
+    <button onclick="openFeedback()" style="flex:1;padding:12px 10px;background:#ffffff;color:#0f766e;border:1.5px solid #99f6e4;border-radius:15px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px -4px rgba(15,23,42,0.08);">
+      💬 Вопрос / идея
+    </button>
+    <button onclick="shareGuide()" style="flex:1;padding:12px 10px;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;border:none;border-radius:15px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px -6px rgba(13,148,136,0.45);">
+      📤 Поделиться
+    </button>
+  </div>
+</div>
+
+
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#e0f2fe');
+  }
+      function openFeedback() {
+    const tgUser = "njulic";
+    const presetText = "Здравствуйте! Пишу из справочника доктора Розанова (вопрос / предложение для выпуска): ";
+
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+      window.Telegram.WebApp.openTelegramLink("https://t.me" + tgUser + "?text=" + encodeURIComponent(presetText));
+    } else {
+      window.location.href = "tg://resolve?domain=" + tgUser + "&text=" + encodeURIComponent(presetText);
+    }
+  }
+
+
+
+  function shareGuide() {
+    const appUrl = "https://netlify.app";
+    const text = "Пошаговый справочник пациента доктора Ивана Розанова (ответы на вопросы, памятки, словарь терминов и видеоразборы):";
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.openTelegramLink(
+        "https://t.me" + encodeURIComponent(appUrl) + "&text=" + encodeURIComponent(text)
+      );
+    } else {
+      navigator.clipboard.writeText(text + " " + appUrl);
+      alert("Ссылка на справочник скопирована!");
+    }
+  }
+</script>
+
+<div class="disclaimer">
+  Материалы справочника носят исключительно информационный и просветительский характер, не являются медицинской услугой и не заменяют очную консультацию лечащего врача.
+</div>
+<script>
+  function updateTileCounts() {
+    document.querySelector('label[for="t1"] .tile-count').textContent = document.querySelectorAll('#p1 .card').length;
+    document.querySelector('label[for="t2"] .tile-count').textContent = document.querySelectorAll('#p2 .card').length;
+    document.querySelector('label[for="t3"] .tile-count').textContent = document.querySelectorAll('#p3 .g-item').length;
+    document.querySelector('label[for="t4"] .tile-count').textContent = document.querySelectorAll('#p4 .card').length;
+  }
+  updateTileCounts();
+</script>
+<div id="zoomBox" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.92);z-index:999;padding:16px;align-items:center;justify-content:center;cursor:zoom-out;">
+  <img id="zoomImg" style="max-width:100%;max-height:92vh;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+</div>
+<script>
+  function openZoom(src) { document.getElementById('zoomImg').src = src; document.getElementById('zoomBox').style.display = 'flex'; }
+</script>
+
+<script>
+  function runSmartSearch(raw) {
+    const q = raw.toLowerCase().trim();
+    const drop = document.getElementById('searchDrop');
+    if (q.length < 2) { drop.style.display = 'none'; drop.innerHTML = ''; return; }
+
+    const sections = [
+      { id: 'p1', tab: 't1', label: 'Частые вопросы' },
+      { id: 'p2', tab: 't2', label: 'Чек-листы' },
+      { id: 'p3', tab: 't3', label: 'Словарь' },
+      { id: 'p4', tab: 't4', label: 'Видеоразборы' }
+    ];
+
+    let matches = [];
+    sections.forEach(sec => {
+      document.querySelectorAll('#' + sec.id + ' .card').forEach((card, idx) => {
+        if (card.textContent.toLowerCase().includes(q)) {
+          const titleEl = card.querySelector('summary, h2');
+          const title = titleEl ? titleEl.textContent.trim() : card.textContent.trim().slice(0, 50);
+          matches.push({ sec, card, title });
+        }
+      });
+    });
+
+    if (!matches.length) {
+      drop.innerHTML = '<div style="padding:14px;color:#64748b;font-size:13.5px;text-align:center;">Ничего не найдено</div>';
+      drop.style.display = 'block';
+      return;
+    }
+
+    drop.innerHTML = '';
+    matches.slice(0, 8).forEach(m => {
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:11px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;';
+      item.innerHTML = '<div style="font-size:11px;font-weight:700;color:#1d63b8;margin-bottom:2px;">' + m.sec.label + '</div><div style="font-size:13.5px;font-weight:600;color:#0f172a;">' + m.title + '</div>';
+      item.onclick = () => {
+        document.getElementById(m.sec.tab).checked = true;
+        if (m.sec.id === 'p3') document.getElementById('l-all').checked = true;
+        if (m.card.tagName === 'DETAILS') m.card.open = true;
+        drop.style.display = 'none';
+        document.getElementById('smartSearch').value = '';
+        setTimeout(() => m.card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      };
+      drop.appendChild(item);
+    });
+    drop.style.display = 'block';
+  }
+
+    document.addEventListener('click', e => {
+    if (!e.target.closest('#smartSearch') && !e.target.closest('#searchDrop')) {
+      document.getElementById('searchDrop').style.display = 'none';
+    }
+  });
+</script>
+
+<script>
+  (function() {
+    const seen = new Set();
+    document.querySelectorAll('#p3 .g-item').forEach(el => {
+      const name = el.querySelector('summary').textContent.trim();
+      if (seen.has(name)) el.remove();
+      else seen.add(name);
+    });
+  })();
+
+  const SHEETS = {
+
+    faq:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=0&single=true&output=csv",
+    dict:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=2054953077&single=true&output=csv",
+    video: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=927306244&single=true&output=csv"
+  };
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cell.trim());
+        if (row.some(c => c)) rows.push(row);
+        row = []; cell = '';
+      } else { cell += ch; }
+    }
+    if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows.slice(1);
+  }
+
+  const letterMap = { 'А':'la','Б':'lb','В':'lv','Г':'lg','Д':'ld','И':'li','К':'lk','Л':'ll','М':'lm','Н':'ln','О':'lo','П':'lp','Р':'lr','С':'ls','Т':'lt','Ф':'lf','Э':'le','A-Z':'len' };
+
+    if (SHEETS.faq.startsWith('http')) {
+    fetch(SHEETS.faq).then(r => r.text()).then(csv => {
+      const rows = parseCSV(csv).filter(r => r.at(0) && r.at(0).trim());
+      if (!rows.length) return;
+      document.getElementById('p1').innerHTML = rows.map(r =>
+        `<details class="card"><summary>${r.at(0)}</summary><p>${r.at(1) || ''}</p></details>`
+      ).join('');
+    }).catch(() => {});
+  }
+
+  if (SHEETS.dict.startsWith('http')) {
+    fetch(SHEETS.dict).then(r => r.text()).then(csv => {
+      const rows = parseCSV(csv).filter(r => r.at(1) && r.at(1).trim());
+      if (!rows.length) return;
+      const p3 = document.getElementById('p3');
+      p3.querySelectorAll('.g-item').forEach(c => c.remove());
+      rows.forEach(r => {
+        const cls = letterMap[(r.at(0) || '').toUpperCase().trim()] || 'len';
+        p3.insertAdjacentHTML('beforeend',
+          `<details class="card g-item ${cls}"><summary>${r.at(1)}</summary><p>${r.at(2) || ''}</p></details>`
+        );
+      });
+    }).catch(() => {});
+  }
+
+
+  if (SHEETS.video.startsWith('http')) {
+    fetch(SHEETS.video).then(r => r.text()).then(csv => {
+      const rows = parseCSV(csv).filter(r => r.at(0) && r.at(0).trim());
+      if (!rows.length) return;
+
+      const groups = {};
+      rows.forEach(r => {
+        const topic = (r.at(3) || 'Все выпуски').trim();
+        if (!groups[topic]) groups[topic] = [];
+        groups[topic].push(r);
+      });
+
+      const p4 = document.getElementById('p4');
+      p4.innerHTML = Object.entries(groups).map(([topic, items]) => {
+        const videosHtml = items.map(r => {
+          let url = (r.at(2) || '').trim();
+          if (url && !url.startsWith('http')) url = 'https://' + url;
+          return `
+            <div style="padding:12px 0;border-top:1px solid #f1f5f9;">
+              <div style="font-weight:700;font-size:14px;color:#0f172a;margin-bottom:4px;">🎬 ${r.at(0)}</div>
+              ${r.at(1) ? `<div style="font-size:13px;color:#475569;line-height:1.45;">${r.at(1)}</div>` : ''}
+              ${url ? `<a href="${url}" target="_blank" style="display:inline-block;margin-top:8px;background:#0d9488;color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:10px;">▶️ Смотреть выпуск</a>` : ''}
+            </div>`;
+        }).join('');
+
+        return `
+          <details class="card">
+            <summary>📁 ${topic}</summary>
+            <div style="margin-top:8px;">${videosHtml}</div>
+          </details>`;
+      }).join('');
+    }).catch(() => {});
+  }
+
+
+  function runDictSearch(raw) {
+    const q = raw.toLowerCase().trim();
+    const drop = document.getElementById('dictDrop');
+    if (q.length < 2) { drop.style.display = 'none'; drop.innerHTML = ''; return; }
+
+    const matches = [];
+    document.querySelectorAll('#p3 .g-item').forEach(card => {
+      if (card.textContent.toLowerCase().includes(q)) {
+        const title = card.querySelector('summary').textContent.trim();
+        matches.push({ card, title });
+      }
+    });
+
+    if (!matches.length) {
+      drop.innerHTML = '<div style="padding:12px;color:#64748b;font-size:13px;text-align:center;">Термин не найден</div>';
+      drop.style.display = 'block';
+      return;
+    }
+
+    drop.innerHTML = '';
+    matches.slice(0, 8).forEach(m => {
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:13.5px;font-weight:600;color:#0f172a;';
+      item.textContent = m.title;
+      item.onclick = () => {
+        document.getElementById('l-all').checked = true;
+        document.querySelectorAll('#p3 .g-item').forEach(el => { el.style.display = ''; el.open = false; });
+        m.card.open = true;
+        drop.style.display = 'none';
+        document.getElementById('dictSearch').value = '';
+        setTimeout(() => m.card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+      };
+      drop.appendChild(item);
+    });
+    drop.style.display = 'block';
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#dictSearch') && !e.target.closest('#dictDrop')) {
+      const d = document.getElementById('dictDrop');
+      if (d) d.style.display = 'none';
+    }
+  });
+</script>
+
+
+</body>
+</html>
+
+
+

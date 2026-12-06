@@ -508,16 +508,18 @@
     tg.expand();
     if (tg.setHeaderColor) tg.setHeaderColor('#e0f2fe');
   }
-      function openFeedback() {
+        function openFeedback() {
     const tgUser = "njulic";
     const presetText = "Здравствуйте! Пишу из справочника доктора Розанова (вопрос / предложение для выпуска): ";
+    const url = "https://t.me" + tgUser + "?text=" + encodeURIComponent(presetText);
 
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
-      window.Telegram.WebApp.openTelegramLink("https://t.me" + tgUser + "?text=" + encodeURIComponent(presetText));
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(url);
     } else {
-      window.location.href = "tg://resolve?domain=" + tgUser + "&text=" + encodeURIComponent(presetText);
+      window.location.href = url;
     }
   }
+
 
 
 

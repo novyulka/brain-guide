@@ -565,19 +565,19 @@
 
 
 
+<script>
   function shareGuide() {
-    const appUrl = "https://netlify.app";
+    const appUrl = "https://github.io";
     const text = "Пошаговый справочник пациента доктора Ивана Розанова (ответы на вопросы, памятки, словарь терминов и видеоразборы):";
     if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.openTelegramLink(
-        "https://t.me" + encodeURIComponent(appUrl) + "&text=" + encodeURIComponent(text)
-      );
+      window.Telegram.WebApp.openTelegramLink("https://t.me" + encodeURIComponent(appUrl) + "&text=" + encodeURIComponent(text));
     } else {
       navigator.clipboard.writeText(text + " " + appUrl);
       alert("Ссылка на справочник скопирована!");
     }
   }
 </script>
+
 
 <div class="disclaimer">
   Материалы справочника носят исключительно информационный и просветительский характер, не являются медицинской услугой и не заменяют очную консультацию лечащего врача.

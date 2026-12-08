@@ -500,25 +500,67 @@
   </div>
 </div>
 
+<div id="feedbackModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:100%;max-width:400px;background:#ffffff;border-radius:20px;padding:20px;box-shadow:0 20px 40px rgba(15,23,42,0.2);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:17px;color:#0f172a;">💬 Вопрос или идея</h3>
+      <button onclick="closeFeedback()" style="background:none;border:none;font-size:20px;color:#64748b;cursor:pointer;">✕</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.4;">Напишите ваш вопрос врачу или предложите тему для нового выпуска — всё попадёт напрямую в редакцию.</p>
+    <textarea id="feedbackInput" rows="4" placeholder="Например: расскажите подробнее о восстановлении после лучевой терапии..." style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;font-family:inherit;resize:none;outline:none;"></textarea>
+    <button id="feedbackSendBtn" onclick="submitFeedback()" style="width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;">
+      Отправить в таблицу
+    </button>
+  </div>
+</div>
 
 <script>
-  if (window.Telegram && window.Telegram.WebApp) {
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    if (tg.setHeaderColor) tg.setHeaderColor('#e0f2fe');
-  }
-        function openFeedback() {
-    const tgUser = "njulic";
-    const presetText = "Здравствуйте! Пишу из справочника доктора Розанова (вопрос / предложение для выпуска): ";
-    const url = "https://t.me" + tgUser + "?text=" + encodeURIComponent(presetText);
+ const FEEDBACK_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD_eMxTjWjhvGn95dY7YQawwKP_A-M4B-XgQR8LiMpK_pldfE9OFOrs8I-ptz79fMuhA/exec";
 
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-      window.Telegram.WebApp.openTelegramLink(url);
-    } else {
-      window.location.href = url;
-    }
+
+  function openFeedback() {
+    document.getElementById("feedbackModal").style.display = "flex";
   }
+
+  function closeFeedback() {
+    document.getElementById("feedbackModal").style.display = "none";
+  }
+
+  function submitFeedback() {
+    const input = document.getElementById("feedbackInput");
+    const btn = document.getElementById("feedbackSendBtn");
+    const text = input.value.trim();
+    if (!text) return;
+
+    let userInfo = "Гость из браузера";
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+      const u = window.Telegram.WebApp.initDataUnsafe.user;
+      userInfo = (u.first_name || "") + (u.username ? " (@" + u.username + ")" : "");
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Отправляем...";
+
+    fetch(FEEDBACK_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: text, user: userInfo })
+    }).then(() => {
+      input.value = "";
+      btn.disabled = false;
+      btn.textContent = "Отправить в таблицу";
+      closeFeedback();
+      alert("Спасибо! Ваш вопрос отправлен.");
+    }).catch(() => {
+      btn.disabled = false;
+      btn.textContent = "Отправить в таблицу";
+      alert("Не удалось отправить, попробуйте ещё раз.");
+    });
+  }
+</script>
+
+
 
 
 

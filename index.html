@@ -667,7 +667,8 @@
 
     faq:   "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=0&single=true&output=csv",
     dict:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=2054953077&single=true&output=csv",
-    video: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=927306244&single=true&output=csv"
+    video: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=927306244&single=true&output=csv",
+    answers: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTAkb3m_B1Vb4wi0oJKRjdnV0c-OcFd_v2KIVr4uCS5L6fCBvXLqcGtfUqiGQsj5VSoQX4q8OtKx5Mp/pub?gid=371464264&single=true&output=csv"
   };
 
   function parseCSV(text) {
@@ -701,20 +702,22 @@
     }).catch(() => {});
   }
 
-  if (SHEETS.dict.startsWith('http')) {
-    fetch(SHEETS.dict).then(r => r.text()).then(csv => {
-      const rows = parseCSV(csv).filter(r => r.at(1) && r.at(1).trim());
-      if (!rows.length) return;
-      const p3 = document.getElementById('p3');
-      p3.querySelectorAll('.g-item').forEach(c => c.remove());
-      rows.forEach(r => {
-        const cls = letterMap[(r.at(0) || '').toUpperCase().trim()] || 'len';
-        p3.insertAdjacentHTML('beforeend',
-          `<details class="card g-item ${cls}"><summary>${r.at(1)}</summary><p>${r.at(2) || ''}</p></details>`
-        );
-      });
+    if (SHEETS.answers.startsWith('http')) {
+    fetch(SHEETS.answers).then(r => r.text()).then(csv => {
+      // Берём только строки, где заполнены и столбец E (индекс 4), и столбец F (индекс 5)
+      const rows = parseCSV(csv).filter(r => r.at(4) && r.at(4).trim() && r.at(5) && r.at(5).trim());
+      const p5 = document.getElementById('p5');
+      if (!rows.length) {
+        p5.innerHTML = '<div class="card"><p style="text-align:center;">Здесь скоро появятся ответы врача на ваши вопросы.</p></div>';
+        return;
+      }
+      // Разворачиваем список (reverse), чтобы свежие ответы врача были сверху
+      p5.innerHTML = rows.reverse().map(r =>
+        `<details class="card"><summary>${r.at(4)}</summary><p>${r.at(5)}</p></details>`
+      ).join('');
     }).catch(() => {});
   }
+
 
 
   if (SHEETS.video.startsWith('http')) {

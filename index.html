@@ -526,18 +526,41 @@
 </div>
 
 <div id="feedbackModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(15,23,42,0.55);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;">
-  <div style="width:100%;max-width:400px;background:#ffffff;border-radius:20px;padding:20px;box-shadow:0 20px 40px rgba(15,23,42,0.2);">
+  <div style="width:100%;max-width:400px;background:#ffffff;border-radius:22px;padding:22px;box-shadow:0 20px 40px rgba(15,23,42,0.2);">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
       <h3 style="margin:0;font-size:17px;color:#0f172a;">💬 Вопрос или идея</h3>
       <button onclick="closeFeedback()" style="background:none;border:none;font-size:20px;color:#64748b;cursor:pointer;">✕</button>
     </div>
-    <p style="margin:0 0 12px;font-size:13px;color:#475569;line-height:1.4;">Напишите ваш вопрос врачу или предложите тему для нового выпуска — всё попадёт напрямую в редакцию.</p>
-    <textarea id="feedbackInput" rows="4" placeholder="Например: расскажите подробнее о восстановлении после лучевой терапии..." style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:14px;font-family:inherit;resize:none;outline:none;"></textarea>
-    <button id="feedbackSendBtn" onclick="submitFeedback()" style="width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;">
-      Отправить
-    </button>
+
+    <div id="feedbackFormView">
+      <p style="margin:0 0 10px;font-size:13px;color:#475569;line-height:1.45;">Задайте общий медицинский вопрос врачу или предложите тему для нового выпуска.</p>
+      <textarea id="feedbackInput" rows="4" placeholder="Например: какие нагрузки допустимы после окончания лечения?" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:14px;font-size:14px;font-family:inherit;resize:none;outline:none;"></textarea>
+
+      <div style="margin-top:10px;padding:10px 12px;background:#f0fdfa;border:1px solid #ccfbf1;border-radius:12px;font-size:12px;color:#115e59;line-height:1.4;">
+        💡 Ответы публикуются в разделе <b>«Ответы врача»</b> без указания имён и личных данных. Подробный разбор выписок и снимков проводится на индивидуальной консультации.
+      </div>
+
+      <button id="feedbackSendBtn" onclick="submitFeedback()" style="width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;border:none;border-radius:13px;font-size:14px;font-weight:700;cursor:pointer;">
+        Отправить вопрос
+      </button>
+    </div>
+
+    <div id="feedbackSuccessView" style="display:none;text-align:center;padding:8px 0 4px;">
+      <div style="font-size:34px;margin-bottom:8px;">✅</div>
+      <h4 style="margin:0 0 8px;font-size:16px;color:#0f172a;">Спасибо! Ваш вопрос получен</h4>
+      <p style="margin:0 0 10px;font-size:13px;color:#334155;line-height:1.45;">
+        Ответы на общие вопросы (без указания имён и личных данных) регулярно появляются в разделе <b>«Ответы врача»</b> этого справочника.
+      </p>
+      <div style="padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;font-size:12px;color:#475569;line-height:1.4;margin-bottom:14px;">
+        Если вам нужен детальный разбор снимков МРТ, выписок и подбор схемы лечения — это проводится на индивидуальной консультации.
+      </div>
+      <button onclick="closeFeedback()" style="width:100%;padding:11px;background:#0f172a;color:#ffffff;border:none;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;">
+        Понятно, закрыть
+      </button>
+    </div>
   </div>
 </div>
+
 
 <script>
  const FEEDBACK_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD_eMxTjWjhvGn95dY7YQawwKP_A-M4B-XgQR8LiMpK_pldfE9OFOrs8I-ptz79fMuhA/exec";

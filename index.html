@@ -566,7 +566,9 @@
  const FEEDBACK_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD_eMxTjWjhvGn95dY7YQawwKP_A-M4B-XgQR8LiMpK_pldfE9OFOrs8I-ptz79fMuhA/exec";
 
 
-  function openFeedback() {
+    function openFeedback() {
+    document.getElementById("feedbackFormView").style.display = "block";
+    document.getElementById("feedbackSuccessView").style.display = "none";
     document.getElementById("feedbackModal").style.display = "flex";
   }
 
@@ -597,15 +599,16 @@
     }).then(() => {
       input.value = "";
       btn.disabled = false;
-      btn.textContent = "Отправить в таблицу";
-      closeFeedback();
-      alert("Спасибо! Ваш вопрос отправлен.");
+      btn.textContent = "Отправить вопрос";
+      document.getElementById("feedbackFormView").style.display = "none";
+      document.getElementById("feedbackSuccessView").style.display = "block";
     }).catch(() => {
       btn.disabled = false;
-      btn.textContent = "Отправить в таблицу";
+      btn.textContent = "Отправить вопрос";
       alert("Не удалось отправить, попробуйте ещё раз.");
     });
   }
+
 </script>
 
 

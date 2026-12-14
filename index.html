@@ -332,7 +332,8 @@
 
 
 
-<input type="radio" name="tabs" id="t1" checked>
+<input type="radio" name="tabs" id="t0"checked>
+<input type="radio" name="tabs" id="t1" >
 <input type="radio" name="tabs" id="t2">
 <input type="radio" name="tabs" id="t3">
 <input type="radio" name="tabs" id="t4">
@@ -825,6 +826,17 @@
 </script>
 
 <script src="https://telegram.org"></script>
+<script>
+  document.querySelectorAll('.menu-grid label.tile').forEach(label => {
+    label.addEventListener('click', function(e) {
+      const targetRadio = document.getElementById(this.getAttribute('for'));
+      if (targetRadio && targetRadio.checked) {
+        e.preventDefault();
+        document.getElementById('t0').checked = true;
+      }
+    });
+  });
+</script>
 
 </body>
 </html>
